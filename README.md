@@ -6,6 +6,7 @@
 
 - **Document Processing**: Supports PDF, DOCX, and TXT files
 - **Medical Term Extraction**: Identifies potential HPO-related terms from documents  
+- **Multilingual Support**: English and Spanish medical terminology extraction
 - **Web Interface**: User-friendly upload and processing interface
 - **REST API**: Programmatic access for integration
 - **Docker Ready**: Fully containerized for easy deployment
@@ -77,9 +78,13 @@ docker-compose --profile production up -d
 ### Web Interface
 
 1. Open your browser and navigate to `http://your-raspberry-pi-ip:5000`
-2. Upload a document (PDF, DOCX, or TXT)
+2. Upload a document (PDF, DOCX, or TXT) in English or Spanish
 3. Click "Process Document"
 4. View extracted medical terms and document analysis
+
+**Supported Languages:**
+- English medical terminology
+- Spanish medical terminology (terminología médica en español)
 
 ### REST API
 
