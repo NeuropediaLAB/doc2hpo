@@ -1,0 +1,22 @@
+# Development override for docker-compose
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+version: '3.8'
+
+services:
+  doc2hpo:
+    environment:
+      - DEBUG=true
+      - FLASK_ENV=development
+    volumes:
+      - .:/app  # Mount source code for development
+      - ./uploads:/app/uploads
+    command: ["python", "app.py"]  # Use Flask dev server instead of gunicorn
+    ports:
+      - "5000:5000"
+    # Remove resource limits for development
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '4.0'
