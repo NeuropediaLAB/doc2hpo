@@ -108,10 +108,9 @@ def process_document(file_path):
     }
 
 def extract_medical_terms(text):
-    """Extract potential medical/phenotype terms from text"""
-    # Simple pattern matching for common medical terms
-    # This is a basic implementation - in production, use HPO ontology
-    medical_patterns = [
+    """Extract potential medical/phenotype terms from text (English and Spanish)"""
+    # English medical patterns - existing functionality
+    english_patterns = [
         r'\b(?:abnormal|atypical)\s+(?:heart|brain|lung|liver|kidney|development|growth|structure|function|rhythm)\b',
         r'\b(?:hyper|hypo)(?:tension|tonia|plasia|trophy|calcemia|glycemia|natremia|kalemia)\b',
         r'\b\w*(?:emia|uria|pathy|trophy|plasia)(?:\s|$)',
@@ -122,15 +121,62 @@ def extract_medical_terms(text):
         r'\b(?:congenital|genetic|hereditary)\s+(?:disorder|condition|syndrome|abnormality)\b',
     ]
     
+    # Spanish medical patterns - new functionality for Spanish text
+    spanish_patterns = [
+        # Abnormal/atypical conditions in Spanish
+        r'\b(?:anormal|atípic[oa])\s+(?:corazón|cerebro|pulmón|hígado|riñón|desarrollo|crecimiento|estructura|función|ritmo)\b',
+        
+        # Hyper/Hypo conditions in Spanish
+        r'\b(?:hiper|hipo)(?:tensión|tonía|plasia|trofia|calcemia|glucemia|natremia|kalemia)\b',
+        
+        # Medical suffixes in Spanish
+        r'\b\w*(?:emia|uria|patía|trofia|plasia)(?:\s|$)',
+        
+        # Syndromes, disorders, diseases, conditions in Spanish
+        r'\b(?:síndrome|trastorno|enfermedad|condición)(?:\s|$)',
+        
+        # Intellectual and developmental conditions in Spanish
+        r'\b(?:discapacidad intelectual|retraso del desarrollo|retraso mental)\b',
+        
+        # Seizures and epilepsy in Spanish
+        r'\b(?:convulsión|convulsiones|epilepsia|crisis convulsiva)s?\b',
+        
+        # Cardiac, pulmonary, respiratory issues in Spanish
+        r'\b(?:cardíac[oa]|corazón|pulmonar|respiratori[oa])\s+(?:anormalidad|anormalidades|disfunción|distrés|insuficiencia|defecto)\b',
+        
+        # Congenital, genetic, hereditary conditions in Spanish
+        r'\b(?:congénit[oa]|genétic[oa]|hereditari[oa])\s+(?:trastorno|condición|síndrome|anormalidad)\b',
+        
+        # Common Spanish medical terms
+        r'\b(?:arritmia|taquicardia|bradicardia|fibrilación)\b',
+        r'\b(?:insuficiencia|deficiencia)\s+(?:cardíaca|renal|hepática|respiratoria)\b',
+        r'\b(?:malformación|malformaciones)\b',
+        r'\b(?:displasia|hipoplasia|hiperplasia)\b',
+        r'\b(?:microcefalia|macrocefalia|hidrocefalia)\b',
+        r'\b(?:atrofia|hipertrofia)\b',
+        
+        # Pain and symptoms in Spanish
+        r'\b(?:dolor|cefalea|migraña|náusea|vómito|fiebre|fatiga)\b',
+        
+        # Organ-specific conditions in Spanish
+        r'\b(?:cardiomiopatía|nefropatía|hepatopatía|encefalopatía)\b',
+    ]
+    
+    # Combine all patterns (English and Spanish)
+    all_patterns = english_patterns + spanish_patterns
+    
     terms = []
     text_lower = text.lower()
     
-    for pattern in medical_patterns:
+    for pattern in all_patterns:
         matches = re.findall(pattern, text_lower, re.IGNORECASE)
         terms.extend(matches)
     
-    # Filter out common false positives
-    exclude_terms = ['normal text', 'normal document', 'normal activities', 'condition appears']
+    # Filter out common false positives in English and Spanish
+    exclude_terms = [
+        'normal text', 'normal document', 'normal activities', 'condition appears',
+        'texto normal', 'documento normal', 'actividades normales', 'condición aparece'
+    ]
     filtered_terms = [term for term in terms if term.lower() not in exclude_terms]
     
     # Remove duplicates and return first 20 terms
@@ -213,7 +259,7 @@ HTML_TEMPLATE = """
         <div class="header">
             <h1>🏥 Doc2HPO</h1>
             <p>Convert documents to Human Phenotype Ontology terms</p>
-            <p><small>Optimized for Raspberry Pi 5</small></p>
+            <p><small>Optimized for Raspberry Pi 5 | English & Spanish Support 🇪🇸</small></p>
         </div>
         
         <form action="/upload" method="post" enctype="multipart/form-data">
@@ -231,6 +277,11 @@ HTML_TEMPLATE = """
                 <li>PDF (.pdf)</li>
                 <li>Microsoft Word (.docx, .doc)</li>
                 <li>Text files (.txt)</li>
+            </ul>
+            <h3>Language Support:</h3>
+            <ul>
+                <li>English medical terminology</li>
+                <li>Spanish medical terminology (Terminología médica en español)</li>
             </ul>
         </div>
         
