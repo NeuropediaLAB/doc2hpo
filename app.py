@@ -279,111 +279,186 @@ def extract_medical_terms(text):
         logger.error(f"Error in medical term extraction: {e}")
         return []
 
-# HTML template for the web interface
+# HTML template for the web interface - Twenty Nineteen WordPress Theme Style
 HTML_TEMPLATE = """
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Doc2HPO - Document to HPO Converter</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
         body { 
-            font-family: Arial, sans-serif; 
-            max-width: 800px; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+            font-size: 22px;
+            line-height: 1.8;
+            max-width: 1168px; 
             margin: 0 auto; 
-            padding: 20px;
-            background-color: #f5f5f5;
+            padding: 2rem 1rem;
+            background-color: #fff;
+            color: #111;
         }
         .container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background-color: #fff;
+            padding: 0;
         }
         .header {
             text-align: center;
-            color: #333;
-            margin-bottom: 30px;
+            color: #111;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #ddd;
+        }
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 0 0 1rem;
+            color: #111;
+        }
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 2rem 0 1rem;
+            color: #111;
+        }
+        p {
+            margin: 0 0 1.5rem;
+        }
+        .header p {
+            font-size: 1.125rem;
+            color: #767676;
+            margin: 0.5rem 0;
+        }
+        .header small {
+            font-size: 0.875rem;
+            color: #767676;
         }
         .upload-area {
-            border: 2px dashed #ccc;
-            padding: 40px;
+            border: 2px solid #ddd;
+            padding: 3rem 2rem;
             text-align: center;
-            margin: 20px 0;
-            border-radius: 10px;
+            margin: 2rem 0;
+            background-color: #fafafa;
+            transition: all 0.2s ease;
         }
         .upload-area:hover {
-            border-color: #007bff;
-            background-color: #f8f9fa;
+            border-color: #0073aa;
+            background-color: #f0f0f0;
+        }
+        .upload-area h3 {
+            margin-top: 0;
+        }
+        input[type="file"] {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 0.5rem;
+            margin: 1rem 0;
         }
         .btn {
-            background-color: #007bff;
+            background-color: #0073aa;
             color: white;
-            padding: 10px 20px;
+            padding: 0.76rem 1.5rem;
             border: none;
-            border-radius: 5px;
             cursor: pointer;
-            font-size: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            line-height: 1.2;
+            transition: background-color 0.2s ease;
         }
-        .btn:hover { background-color: #0056b3; }
-        .result {
-            margin-top: 20px;
-            padding: 20px;
-            background-color: #e8f5e8;
-            border-radius: 5px;
+        .btn:hover { 
+            background-color: #005177;
         }
-        .error {
-            background-color: #f8d7da;
-            color: #721c24;
+        .btn:focus {
+            outline: 2px solid #0073aa;
+            outline-offset: 2px;
         }
-        .terms-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 15px;
+        .info-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #ddd;
         }
-        .term-tag {
-            background-color: #007bff;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 12px;
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0 2rem;
+        }
+        ul li {
+            padding: 0.5rem 0 0.5rem 1.5rem;
+            position: relative;
+        }
+        ul li:before {
+            content: "—";
+            position: absolute;
+            left: 0;
+            color: #0073aa;
+        }
+        .footer-info {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            text-align: center;
+            color: #767676;
+            font-size: 0.875rem;
+            border-top: 1px solid #ddd;
+        }
+        @media (max-width: 768px) {
+            body {
+                font-size: 18px;
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.75rem;
+            }
+            h3 {
+                font-size: 1.25rem;
+            }
+            .upload-area {
+                padding: 2rem 1rem;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
+        <header class="header">
             <h1>🏥 Doc2HPO</h1>
             <p>Convert documents to Human Phenotype Ontology terms</p>
             <p><small>Optimized for Raspberry Pi 5 | English & Spanish Support 🇪🇸</small></p>
-        </div>
+        </header>
         
-        <form action="/upload" method="post" enctype="multipart/form-data">
-            <div class="upload-area">
-                <h3>Upload Document</h3>
-                <input type="file" name="file" accept=".txt,.pdf,.docx,.doc" required>
-                <br><br>
-                <button type="submit" class="btn">Process Document</button>
-            </div>
-        </form>
+        <main>
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <div class="upload-area">
+                    <h3>Upload Document</h3>
+                    <input type="file" name="file" accept=".txt,.pdf,.docx,.doc" required>
+                    <br><br>
+                    <button type="submit" class="btn">Process Document</button>
+                </div>
+            </form>
+            
+            <section class="info-section">
+                <h3>Supported Formats:</h3>
+                <ul>
+                    <li>PDF (.pdf)</li>
+                    <li>Microsoft Word (.docx, .doc)</li>
+                    <li>Text files (.txt)</li>
+                </ul>
+                <h3>Language Support:</h3>
+                <ul>
+                    <li>English medical terminology</li>
+                    <li>Spanish medical terminology (Terminología médica en español)</li>
+                </ul>
+            </section>
+        </main>
         
-        <div style="margin-top: 30px;">
-            <h3>Supported Formats:</h3>
-            <ul>
-                <li>PDF (.pdf)</li>
-                <li>Microsoft Word (.docx, .doc)</li>
-                <li>Text files (.txt)</li>
-            </ul>
-            <h3>Language Support:</h3>
-            <ul>
-                <li>English medical terminology</li>
-                <li>Spanish medical terminology (Terminología médica en español)</li>
-            </ul>
-        </div>
-        
-        <div style="margin-top: 30px; text-align: center; color: #666;">
+        <footer class="footer-info">
             <p>Running on Docker 🐳 | Raspberry Pi 5 Ready 🍓</p>
-        </div>
+        </footer>
     </div>
 </body>
 </html>
@@ -391,108 +466,188 @@ HTML_TEMPLATE = """
 
 RESULT_TEMPLATE = """
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Doc2HPO - Results</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
         body { 
-            font-family: Arial, sans-serif; 
-            max-width: 1000px; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+            font-size: 22px;
+            line-height: 1.8;
+            max-width: 1168px; 
             margin: 0 auto; 
-            padding: 20px;
-            background-color: #f5f5f5;
+            padding: 2rem 1rem;
+            background-color: #fff;
+            color: #111;
         }
         .container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background-color: #fff;
+            padding: 0;
         }
         .header {
             text-align: center;
-            color: #333;
-            margin-bottom: 30px;
+            color: #111;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #ddd;
+        }
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 0 0 1rem;
+            color: #111;
+        }
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 2rem 0 1rem;
+            color: #111;
+        }
+        h4 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 2rem 0 1rem;
+            color: #111;
+        }
+        p {
+            margin: 0 0 1.5rem;
+        }
+        strong {
+            font-weight: 700;
+        }
+        em {
+            font-style: italic;
+            color: #767676;
         }
         .result {
-            margin-top: 20px;
-            padding: 20px;
-            background-color: #e8f5e8;
-            border-radius: 5px;
+            margin-top: 2rem;
+            padding: 2rem;
+            background-color: #f0f0f0;
+            border-left: 4px solid #0073aa;
         }
         .error {
-            background-color: #f8d7da;
-            color: #721c24;
+            background-color: #fff5f5;
+            border-left-color: #d63638;
+            color: #111;
+        }
+        .error h3 {
+            color: #d63638;
         }
         .terms-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 15px;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
         }
         .term-tag {
-            background-color: #007bff;
+            background-color: #0073aa;
             color: white;
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 12px;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.2;
         }
         .btn {
-            background-color: #28a745;
+            background-color: #0073aa;
             color: white;
-            padding: 10px 20px;
+            padding: 0.76rem 1.5rem;
             border: none;
-            border-radius: 5px;
             cursor: pointer;
-            font-size: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            line-height: 1.2;
             text-decoration: none;
             display: inline-block;
-            margin: 10px 0;
+            margin: 2rem 0 1rem;
+            transition: background-color 0.2s ease;
         }
-        .btn:hover { background-color: #218838; }
+        .btn:hover { 
+            background-color: #005177;
+        }
+        .btn:focus {
+            outline: 2px solid #0073aa;
+            outline-offset: 2px;
+        }
         .sample-text {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-left: 4px solid #007bff;
-            margin: 15px 0;
-            font-family: monospace;
-            max-height: 200px;
+            background-color: #fff;
+            padding: 1.5rem;
+            border: 1px solid #ddd;
+            border-left: 4px solid #0073aa;
+            margin: 1.5rem 0;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            max-height: 300px;
             overflow-y: auto;
+            color: #111;
+        }
+        @media (max-width: 768px) {
+            body {
+                font-size: 18px;
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.75rem;
+            }
+            h3 {
+                font-size: 1.25rem;
+            }
+            h4 {
+                font-size: 1.125rem;
+            }
+            .result {
+                padding: 1.5rem;
+            }
+            .sample-text {
+                font-size: 0.8rem;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
+        <header class="header">
             <h1>🏥 Doc2HPO - Results</h1>
-        </div>
+        </header>
         
-        {% if error %}
-        <div class="result error">
-            <h3>Error</h3>
-            <p>{{ error }}</p>
-        </div>
-        {% else %}
-        <div class="result">
-            <h3>📄 Document: {{ filename }}</h3>
-            <p><strong>Text length:</strong> {{ text_length }} characters</p>
-            
-            <h4>🔍 Extracted Medical Terms ({{ extracted_terms|length }} found):</h4>
-            {% if extracted_terms %}
-            <div class="terms-list">
-                {% for term in extracted_terms %}
-                <span class="term-tag">{{ term }}</span>
-                {% endfor %}
+        <main>
+            {% if error %}
+            <div class="result error">
+                <h3>Error</h3>
+                <p>{{ error }}</p>
             </div>
             {% else %}
-            <p><em>No medical terms detected in the document.</em></p>
+            <div class="result">
+                <h3>📄 Document: {{ filename }}</h3>
+                <p><strong>Text length:</strong> {{ text_length }} characters</p>
+                
+                <h4>🔍 Extracted Medical Terms ({{ extracted_terms|length }} found):</h4>
+                {% if extracted_terms %}
+                <div class="terms-list">
+                    {% for term in extracted_terms %}
+                    <span class="term-tag">{{ term }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p><em>No medical terms detected in the document.</em></p>
+                {% endif %}
+                
+                <h4>📝 Sample Text:</h4>
+                <div class="sample-text">{{ sample_text }}</div>
+            </div>
             {% endif %}
             
-            <h4>📝 Sample Text:</h4>
-            <div class="sample-text">{{ sample_text }}</div>
-        </div>
-        {% endif %}
-        
-        <a href="/" class="btn">Process Another Document</a>
+            <a href="/" class="btn">Process Another Document</a>
+        </main>
     </div>
 </body>
 </html>
